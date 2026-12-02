@@ -1,0 +1,28 @@
+name: Publicar Release NUPARK SUITE
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Criar GitHub Release com Instalador
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          EXE=$(ls Instalar_NUPARK_SUITE_*.exe | head -n 1)
+          gh release create "$TAG" "$EXE" \
+            --title "NUPARK SUITE $TAG (PC ULTRA EGO Vegeta Ultra Ego + NUPARK.CAM)" \
+            --notes "Instalador único v1.1.0: PC ULTRA EGO com transformação Vegeta Base -> Ultra Ego + NUPARK.CAM + licença compartilhada." \
+            --latest || \
+          gh release upload "$TAG" "$EXE" --clobber
